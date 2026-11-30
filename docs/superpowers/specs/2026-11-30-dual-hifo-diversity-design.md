@@ -25,13 +25,12 @@ change implements that integration.
 
 In scope:
 
-- Bring the reviewed Dual-HiFo training flow from
-  `origin/cross-level-adaptive-foresight` onto this branch: the `DualHiFoMoH`
-  entrypoint, inner/outer navigators, cross-level prompt evidence, the
-  rule/LinUCB global controller, its config, and its offline tests.
+- Bring the reviewed Dual-HiFo training flow from `main` onto this branch: the
+  five official modes and their offline tests. (The earlier integration from
+  `origin/cross-level-adaptive-foresight` also included a rule/LinUCB global
+  controller; that extension is superseded and removed.)
 - Keep `utils.behavior_population.BehaviorPopulation` as the single survivor
-  policy for subtask heuristics in every mode, including the global-controller
-  inner pass.
+  policy for subtask heuristics in every mode.
 - Preserve existing MoH diversity behavior: validated per-instance descriptors,
   quality elites, greedy max-min diversity slots, snapshot round-trip, and
   legacy reevaluation.
@@ -63,12 +62,10 @@ Out of scope:
 3. `DualHiFoMoHMixin.evaluate_heuristic` still observes every validation result
    in the inner navigator and logs the event. It must not bypass or replace
    `MoH.evaluate_heuristic`.
-4. The global-controller inner pass (`_run_inner_pass`) must not call
-   `subtask_pop.save_solution`, because `BehaviorPopulation` rejects unmeasured
-   insertion. It must use the measured admission path (`get_improver` already
-   admits; the pass may explicitly call `_ensure_measured_candidate` for
-   idempotent confirmation) and keep the measured mean gap as the reported
-   utility.
+4. (Superseded by the main adoption.) The removed global-controller inner pass
+   must not call `subtask_pop.save_solution`, because `BehaviorPopulation`
+   rejects unmeasured insertion; measured admission stays in
+   `MoH.evaluate_heuristic`.
 5. A failed candidate in any mode remains a logged failure and does not crash
    the run or erase existing survivors.
 6. `dual_hifo_events.jsonl` inner `evaluated` events gain
@@ -86,10 +83,9 @@ Out of scope:
   consume the diversity slot.
 - With `population.diversity_fraction: 0` in a Dual-HiFo run, selection is
   quality-only and the complementary candidate is dropped.
-- A global-controller mode (`dual_hifo_global_rule`) completes an inner pass
-  without raising `save_solution` rejection and admits the measured heuristic.
-- Existing behavior, Dual-HiFo controller, global-controller, deployment and
-  inference tests pass.
+- (Superseded) A global-controller mode completed an inner pass without raising
+  `save_solution` rejection; that mode is now removed with the main adoption.
+- Existing behavior, Dual-HiFo controller, deployment and inference tests pass.
 - `uv run ruff check .` reports no new findings beyond the recorded baseline,
   and `uv run pytest -q` passes.
 
