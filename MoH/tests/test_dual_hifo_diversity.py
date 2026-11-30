@@ -11,6 +11,7 @@ from dual_hifo import DualHiFoMoH
 from omegaconf import OmegaConf
 from utils.behavior import code_digest
 from utils.behavior_population import BehaviorPopulation
+from utils.dual_hifo import HiFoConfig
 from utils.run_logger import RunLogger
 from utils.utils import clean_code
 
@@ -73,7 +74,7 @@ def survivor_codes(obj):
     return {entry['best_sol'] for entry in obj.subtask_pop.get_population(TASK)}
 
 
-@pytest.mark.parametrize('mode', ['dual_hifo_independent', 'dual_hifo_cross_level'])
+@pytest.mark.parametrize('mode', ['inner_hifo', 'dual_hifo_independent', 'dual_hifo_cross_level'])
 def test_complementary_candidate_survives_in_dual_hifo(tmp_path, mode):
     obj = make_dualhifo(tmp_path, mode=mode)
     assert isinstance(obj.subtask_pop, BehaviorPopulation)
@@ -90,6 +91,18 @@ def test_complementary_candidate_survives_in_dual_hifo(tmp_path, mode):
         'version': 'behavior-maxmin-log1p-v1', 'diversity_fraction': .34}
 
 
+@pytest.mark.parametrize('mode', [
+    'full_moh', 'inner_hifo', 'outer_hifo', 'dual_hifo_independent', 'dual_hifo_cross_level'])
+def test_all_main_modes_use_behavior_population(tmp_path, mode):
+    obj = make_dualhifo(tmp_path, mode=mode)
+    assert isinstance(obj.subtask_pop, BehaviorPopulation)
+    for code in CODES[:4]:
+        obj.evaluate_heuristic(code, TASK)
+
+    assert clean_code(CODES[3]) in survivor_codes(obj)
+    assert obj.subtask_pop.get_subtask_size(TASK) == 3
+
+
 def test_diversity_fraction_zero_is_quality_only_in_dual_hifo(tmp_path):
     obj = make_dualhifo(tmp_path, fraction=0)
     for code in CODES[:4]:
@@ -99,21 +112,10 @@ def test_diversity_fraction_zero_is_quality_only_in_dual_hifo(tmp_path):
     assert [entry['utility'] for entry in obj.subtask_pop.get_population(TASK)] == [1.0, 1.1, 1.2]
 
 
-def test_global_inner_pass_admits_measured_heuristic(tmp_path):
-    obj = make_dualhifo(tmp_path, mode='dual_hifo_global_rule')
-    obj.read_base_algorithm = lambda task: None
-    obj.improver_str = 'incumbent optimizer'
-
-    def fake_get_improver(improve_str, subtask_str, task):
-        score = obj.evaluate_heuristic(CODES[0], task)
-        return 'idea', CODES[0], score
-
-    obj.get_improver = fake_get_improver
-    report = obj._run_inner_pass('EXPLORE', 'INNER_EXPLORE')
-
-    assert report['subtasks'][TASK] == pytest.approx(1.0)
-    assert obj.subtask_pop.get_subtask_size(TASK) == 1
-    assert clean_code(CODES[0]) in survivor_codes(obj)
+@pytest.mark.parametrize('mode', ['dual_hifo_global_rule', 'dual_hifo_global_bandit'])
+def test_main_dual_hifo_rejects_removed_global_modes(mode):
+    with pytest.raises(ValueError, match='Unsupported Dual-HiFo mode'):
+        HiFoConfig(mode=mode)
 
 
 def test_invalid_evaluation_does_not_crash_dual_hifo_or_enter_population(tmp_path):
@@ -137,7 +139,7 @@ def test_invalid_evaluation_does_not_crash_dual_hifo_or_enter_population(tmp_pat
     assert evaluated[-1]['behavior_diversity']['size'] == 0
 
 
-def test_dualhifo_config_exposes_diversity_and_controller():
+def test_dualhifo_config_exposes_diversity_without_global_controller():
     from hydra import compose, initialize_config_dir
 
     config_dir = str(Path(__file__).resolve().parents[1] / 'cfg')
@@ -146,4 +148,4 @@ def test_dualhifo_config_exposes_diversity_and_controller():
 
     assert cfg.population.diversity_fraction == 0.3
     assert cfg.dual_hifo.mode == 'dual_hifo_independent'
-    assert cfg.dual_hifo.global_controller.ucb_alpha == 0.5
+    assert 'global_controller' not in cfg.dual_hifo

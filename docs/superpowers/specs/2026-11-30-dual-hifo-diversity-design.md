@@ -4,6 +4,11 @@ Status: accepted for implementation on 2026-11-30 from the user's direct goal
 request and the Dual-HiFo report's stated future direction. This spec extends
 `2026-10-30-behavior-diverse-population-design.md`; it does not replace it.
 
+> **Update 2026-11-30:** The global-controller portions of this spec are
+> superseded by `2026-11-30-main-dual-hifo-adoption-design.md`. The branch now
+> uses exactly the five-mode Dual-HiFo from `main`; the behavior-diverse policy
+> requirements here remain in force.
+
 ## Requested outcome
 
 On the active diversity branch (`MoH-diversy`; the request calls it

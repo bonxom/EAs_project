@@ -92,12 +92,11 @@ Meaningful comparison between diversity and baseline runs requires matched initi
 
 ### Dual-HiFo runs use the same behavior-diverse selection
 
-Dual-HiFo modes (`inner_hifo`, `outer_hifo`, `dual_hifo_independent`,
-`dual_hifo_cross_level`, `dual_hifo_global_rule`, `dual_hifo_global_bandit`)
-keep `BehaviorPopulation` as the only subtask survivor policy. The
-`dual_hifo_global_*` inner pass admits through the measured evaluation path
-instead of the old score-only `save_solution` path, and inner events in
-`dual_hifo_events.jsonl` record `behavior_diversity` and `population_policy`.
+The five Dual-HiFo modes from `main` (`full_moh`, `inner_hifo`, `outer_hifo`,
+`dual_hifo_independent`, `dual_hifo_cross_level`) keep `BehaviorPopulation` as
+the only subtask survivor policy. Inner events in `dual_hifo_events.jsonl`
+record `behavior_diversity` and `population_policy` whenever an inner navigator
+is active.
 
 ```bash
 # Behavior-diverse Dual-HiFo (default fraction 0.3)
