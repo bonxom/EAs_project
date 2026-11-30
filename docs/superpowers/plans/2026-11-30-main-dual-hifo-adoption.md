@@ -2,7 +2,7 @@
 
 > **For agentic workers:** Native execution in this session. Steps use checkbox (`- [x]`) syntax.
 
-**Goal:** Replace the experimental Dual-HiFo + global-controller files on the new `DualHiFo-diversiry` branch with exactly `main`'s five-mode Dual-HiFo, while keeping behavior-diverse selection.
+**Goal:** Replace the experimental Dual-HiFo + global-controller files on the new `DualHiFo-diversity` branch with exactly `main`'s five-mode Dual-HiFo, while keeping behavior-diverse selection.
 
 **Architecture:** Restore `main`'s `dual_hifo.py`, `utils/dual_hifo.py`, `cfg/dualhifo.yaml`, and its two dual-hifo tests. Re-apply only the behavior-diversity diagnostics to the main mixin. Delete the global controller module, tests, config, and docs.
 
@@ -55,11 +55,11 @@
 - [x] Run focused dual-hifo/behavior tests.
 - [x] Run `UV_CACHE_DIR=.uv-cache uv run pytest -q`.
 - [x] Run `UV_CACHE_DIR=.uv-cache uv run ruff check .` and compare to the 35-finding baseline.
-- [x] Commit on `DualHiFo-diversiry`.
+- [x] Commit on `DualHiFo-diversity`.
 
 ## Implementation result (2026-11-30)
 
-Completed on branch `DualHiFo-diversiry`. The branch now carries `main`'s
+Completed on branch `DualHiFo-diversity`. The branch now carries `main`'s
 five-mode Dual-HiFo plus the behavior-diversity instrumentation and config.
 The global controller module, its tests, config block, modes, and docs are
 removed. Verification: 216 tests and 10 subtests pass; Ruff remains at the
